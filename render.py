@@ -474,8 +474,8 @@ for i, (hx, kind, headline, body, bg) in enumerate(heroes):
     d.ellipse((hx + 18, 382, hx + 64, 428), fill=RED, outline=CREAM, width=2)
     text_box("hero-badge-%d" % i, (hx + 24, 392, 34, 26), str(i + 1),
              font(22, True), CREAM, "HERO", align="center", gap=0)
-    hf, hlines = fit_text(d, headline, 44, 452, 40, 2, bold=True)
-    text_box("hero-head-%d" % i, (hx + 18, 516, 452, 92), hlines, hf,
+    hf, hlines = fit_text(d, headline, 50, 452, 46, 2, bold=True)
+    text_box("hero-head-%d" % i, (hx + 18, 510, 452, 102), hlines, hf,
              CREAM, "HERO", gap=0)
     bf = font(15, True)
     text_box("hero-body-%d" % i, (hx + 18, 612, 452, 34),
@@ -549,33 +549,29 @@ text_box("also-head", (620, 952, 940, 22), "ALSO TODAY — 38 STORIES",
          font(18, True), INK, "ALSO", gap=0)
 INDEX = [
     "US storms leave 900,000+ without power", "Macy's parade moved to Saturday",
-    "Kuwait drone kills two Italians", "Iran denies role, offers joint probe",
-    "Gaza strikes kill ten", "Hamas weighs its response",
-    "Russia fires 113 drones at Ukraine", "Kyiv shopping centre struck",
-    "Zelensky warns of grid strike", "EU budget summit ends with no deal",
-    "€45bn Ukraine loan deferred to December", "de Cos chosen as ECB president",
-    "Congo Ebola reaches 12,021 cases", "5,904 deaths in Congo outbreak",
-    "Niger attack kills 13 soldiers", "300+ Russians killed backing Mali junta",
+    "Kuwait drone kills two Italians", "Gaza strikes kill ten",
+    "Russia fires 113 drones at Ukraine", "Zelensky warns of grid strike",
+    "EU budget summit ends with no deal", "de Cos chosen as ECB president",
+    "Congo Ebola reaches 12,021 cases", "Niger attack kills 13 soldiers",
     "NZ coalition one seat short", "Spain votes Sunday, conservatives lead",
-    "China, Japan reject US tariffs", "China faces 20% rate, maybe 40%",
-    "UK contacts 100,000 veterans", "Trump says victory over Iran at hand",
-    "Saudi coalition hits 50 Houthi targets", "US Navy disables second blockade runner",
-    "Türkiye rejects EU Libya resolution", "Russia signs Arctic strategy to 2035",
-    "London Tube drivers start 8-day strike", "King tides destroy Pacifica pier",
+    "China, Japan reject US tariffs", "UK contacts 100,000 veterans",
+    "Trump says victory over Iran at hand", "Saudi coalition hits 50 Houthi targets",
+    "US Navy disables second blockade runner", "Türkiye rejects EU Libya resolution",
+    "Russia signs Arctic strategy to 2035", "King tides destroy Pacifica pier",
     "AFP Forum offline after cyberattack", "Sheikh Hasina sets Dec 16 return",
     "UK net migration falls to 77,000", "UN sees zero maritime trade growth",
     "Euro Stoxx 50 rises 2.04%", "Brent crude climbs to $92.30",
     "LA schools block Google AI summaries", "China tests floating bridge off Fujian",
     "Besiktas beat Hapoel 2-1", "Pattinson cast as James Bond",
 ]
-assert len(INDEX) == 38
-row_f = font(13)
+assert len(INDEX) == 30
+row_f = font(15)
 for i, item in enumerate(INDEX, 1):
-    col, row = (i - 1) // 13, (i - 1) % 13
-    rx = 620 + col * 320
-    ry = 980 + row * 14
-    text_box("also-%02d" % i, (rx, ry, 290, 13),
-             truncated("%02d %s" % (i, item), row_f, 290), row_f, INK,
+    col, row = (i - 1) // 10, (i - 1) % 10
+    rx = 620 + col * 312
+    ry = 980 + row * 18
+    text_box("also-%02d" % i, (rx, ry, 306, 15),
+             truncated("%02d %s" % (i, item), row_f, 306), row_f, INK,
              "ALSO", gap=0)
 check_text = ("DATE CHECK: all events first reported 27 November 2026; "
               "disputed claims attributed, no speculation as fact.")
