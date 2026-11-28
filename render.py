@@ -30,6 +30,7 @@ SMOKE = "#767676"
 SERIF_BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf"
 SANS = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
 SANS_BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+SANS_ITALIC = "/usr/share/fonts/truetype/liberation/LiberationSans-Italic.ttf"
 
 REGIONS = {
     "MAST": (0, 0, 1600, 124),
@@ -49,8 +50,13 @@ d = ImageDraw.Draw(img)
 
 # ---------------------------------------------------------------- utilities
 @lru_cache(maxsize=200)
-def font(size, bold=False, serif=False):
-    path = SERIF_BOLD if serif else (SANS_BOLD if bold else SANS)
+def font(size, bold=False, serif=False, italic=False):
+    if serif:
+        path = SERIF_BOLD
+    elif italic:
+        path = SANS_ITALIC
+    else:
+        path = SANS_BOLD if bold else SANS
     return ImageFont.truetype(path, size)
 
 
@@ -84,14 +90,15 @@ def truncated(text, f, width):
     return "…"
 
 
-def fit_text(d, text, base, width, minsz, maxlines, bold=False, serif=False):
+def fit_text(d, text, base, width, minsz, maxlines, bold=False, serif=False,
+             italic=False):
     """Shrink the font until `text` fits in `width` within `maxlines` lines."""
     for size in range(base, minsz - 1, -1):
-        f = font(size, bold, serif)
+        f = font(size, bold, serif, italic)
         lines = wrap(text, f, width)
         if len(lines) <= maxlines and max(tw(x, f) for x in lines) <= width:
             return f, lines
-    f = font(minsz, bold, serif)
+    f = font(minsz, bold, serif, italic)
     lines = wrap(text, f, width)
     if len(lines) > maxlines:
         lines = [truncated(" ".join(lines), f, width)]
@@ -358,12 +365,58 @@ def mini(box, kind):
             line([(px(u), py(.74)), (px(u), py(.80))], fill=HAIR, width=1, seed=23)
 
 
+def hero_icon(box, kind):
+    """Big high-contrast cream icon drawn on a saturated hero background."""
+    x, y, w, h = box
+    px = lambda u: x + u * w
+    py = lambda v: y + v * h
+    if kind == "storm":
+        for cx, cy, rx, ry in ((.30, .36, .16, .14), (.48, .28, .20, .17),
+                               (.66, .36, .15, .13)):
+            d.ellipse((px(cx - rx), py(cy - ry), px(cx + rx), py(cy + ry)),
+                      fill=CREAM, outline=CREAM, width=2)
+        d.rectangle((px(.14), py(.36), px(.82), py(.50)), fill=CREAM)
+        poly([(px(.56), py(.48)), (px(.42), py(.70)), (px(.52), py(.70)),
+              (px(.44), py(.95)), (px(.70), py(.62)), (px(.58), py(.62)),
+              (px(.70), py(.48))], fill="#F5C452", outline=CREAM,
+             seed=701, width=2, jitter=.8)
+        for i, u in enumerate((.16, .28, .78, .88)):
+            line([(px(u), py(.52)), (px(u - .03), py(.66))], fill=CREAM,
+                 width=3, seed=710 + i)
+    elif kind == "drone":
+        d.ellipse((px(.36), py(.42), px(.64), py(.62)), fill=CREAM, outline=CREAM, width=2)
+        d.rectangle((px(.46), py(.36), px(.54), py(.68)), fill=CREAM)
+        line([(px(.12), py(.26)), (px(.88), py(.74))], fill=CREAM, width=5, seed=720)
+        line([(px(.88), py(.26)), (px(.12), py(.74))], fill=CREAM, width=5, seed=721)
+        for u in (.10, .90):
+            d.ellipse((px(u - .10), py(.19), px(u + .10), py(.31)),
+                      fill=CREAM, outline=CREAM, width=2)
+            d.ellipse((px(u - .10), py(.69), px(u + .10), py(.81)),
+                      fill=CREAM, outline=CREAM, width=2)
+        d.ellipse((px(.47), py(.47), px(.53), py(.55)), fill=RED)
+    else:
+        spikes = []
+        for i in range(16):
+            ang = 2 * math.pi * i / 16
+            rad = .42 if i % 2 == 0 else .27
+            spikes.append((px(.5 + rad * math.cos(ang)),
+                           py(.5 + rad * .9 * math.sin(ang))))
+        poly(spikes, fill=CREAM, outline=CREAM, seed=730, width=2, jitter=1)
+        d.ellipse((px(.38), py(.38), px(.62), py(.62)), fill="#F5C452")
+        for u in (.06, .78):
+            d.rectangle((px(u), py(.60), px(u + .14), py(.95)),
+                        fill=CREAM, outline=CREAM, width=2)
+            for r in range(3):
+                d.rectangle((px(u + .03), py(.66 + r * .09),
+                             px(u + .06), py(.71 + r * .09)), fill=INK)
+
+
 # ---------------------------------------------------------------- 1. masthead
 text_box("mast-kicker", (40, 12, 700, 26), "THE WORLD IN ONE DAY",
          font(19, True), RED, "MAST")
-date_f, date_lines = fit_text(d, "27 November 2026", 62, 920, 44, 1,
+date_f, date_lines = fit_text(d, "Friday 27 November 2026", 64, 920, 52, 1,
                               bold=True, serif=True)
-text_box("mast-date", (40, 42, 920, 72), date_lines, date_f, INK, "MAST")
+text_box("mast-date", (40, 40, 920, 76), date_lines, date_f, INK, "MAST")
 text_box("mast-meta", (1050, 22, 510, 28), "FRIDAY • 38 STORIES • 11 REGIONS",
          font(17, True), BLUE, "MAST")
 text_box("mast-stamp", (1050, 62, 510, 26), "ALL FIRST REPORTED 27 NOV 2026",
@@ -371,72 +424,62 @@ text_box("mast-stamp", (1050, 62, 510, 26), "ALL FIRST REPORTED 27 NOV 2026",
 d.rectangle((0, 120, W, 124), fill=INK)
 
 # ---------------------------------------------------------------- 2. deck
-decks = [
-    "US storm aftermath: 900,000+ still without power; 2,000 flights delayed and 420 cancelled, officials say.",
-    "Kuwait says a drone killed two Italian technicians; Iran denies any role and offers a joint probe.",
-    "EU summit ends with no budget deal; a €45bn Ukraine loan is deferred to December, leaders say.",
-]
-deck_f = font(16)
-for i, (dx, dw, story) in enumerate(zip((40, 550, 1060), (490, 490, 500), decks)):
-    if i:
-        d.line([(dx - 10, 136), (dx - 10, 204)], fill=HAIR, width=2)
-    text_box("deck-%d" % i, (dx, 134, dw, 70), wrap(story, deck_f, dw),
-             deck_f, INK, "DECK", gap=3)
+deck_text = ("Kuwait drone kills two Italians · Storm cuts 900,000 · "
+             "Ten killed in Gaza · EU budget fails")
+deck_f, deck_lines = fit_text(d, deck_text, 30, 1520, 24, 1, italic=True)
+text_box("deck-single", (40, 140, 1520, 38), deck_lines, deck_f, RED,
+         "DECK", align="center", gap=2)
 
 # ---------------------------------------------------------------- 3. stat boxes
-stats = [
-    ("900K+", "US power cuts", RED), ("12,021", "Congo Ebola cases", GREEN),
-    ("€45bn", "Ukraine loan stalled", BLUE), ("113", "Russian drones fired", GOLD),
-    ("$92.30", "Brent crude", RED), ("65/130", "NZ coalition seats", BLUE),
-]
-for i, (number, label, colour) in enumerate(stats):
-    sx = 40 + i * 255
-    panel((sx, 224, sx + 243, 296))
-    d.rectangle((sx, 224, sx + 243, 228), fill=colour)
-    nf, nl = fit_text(d, number, 36, 227, 24, 1, bold=True)
-    text_box("stat-num-%d" % i, (sx + 8, 234, 227, 36), nl, nf, colour, "STATS",
-             gap=0)
-    text_box("stat-label-%d" % i, (sx + 8, 272, 227, 22),
-             truncated(label, font(13, True), 227), font(13, True), INK, "STATS")
+panel((40, 224, 1560, 300), fill=INK, outline=INK, radius=4)
+text_box("stats-title", (54, 228, 300, 20), "THE DAY IN NUMBERS",
+         font(14, True), "#F5C452", "STATS", gap=0)
+stats = [("900,000", "#FF6B6B"), ("€45bn", "#7DB3FF"), ("12,021", "#5FD3A6"),
+         ("113", "#F5C452"), ("$92.30", "#FF9F7A"), ("65/130", CREAM)]
+for i, (number, colour) in enumerate(stats):
+    sx = 360 + i * 200
+    nf, nl = fit_text(d, number, 50, 196, 42, 1, bold=True)
+    text_box("stat-num-%d" % i, (sx, 242, 196, 50), nl, nf, colour,
+             "STATS", align="center", gap=0)
 
 # ---------------------------------------------------------------- 4. region band / timeline
-panel((40, 310, 1560, 360), fill="#EFEAE0", radius=3)
-regions_text = ("AMERICAS  /  EUROPE  /  MIDDLE EAST  /  AFRICA  /  ASIA  /  "
-                "OCEANIA  /  FINANCE  /  SPORT")
-text_box("region-names", (40, 314, 1520, 22),
-         truncated(regions_text, font(14, True), 1520), font(14, True), INK, "BAND",
-         align="center")
-d.line([(150, 343), (1490, 343)], fill=INK, width=2)
-for i, (ux, label) in enumerate(zip((180, 500, 820, 1140, 1460),
-                                    ("00 UTC", "06 UTC", "12 UTC", "18 UTC", "23 UTC"))):
-    d.ellipse((ux - 5, 338, ux + 5, 348), fill=RED, outline=INK, width=1)
-    text_box("utc-%d" % i, (ux - 31, 348, 62, 12), label, font(11), INK,
+pills = [
+    ("EUROPE 13", RED), ("MIDDLE EAST 4", BLUE), ("AFRICA 5", GREEN),
+    ("ASIA 7", "#6B21A8"), ("AMERICAS 5", "#B45309"), ("OCEANIA 3", "#0E7490"),
+    ("WORLD 1", "#1F2937"),
+]
+for i, (label, colour) in enumerate(pills):
+    sx = 40 + i * 218
+    d.rounded_rectangle((sx, 314, sx + 206, 356), radius=14, fill=colour,
+                        outline=CREAM, width=2)
+    pf, plines = fit_text(d, label, 22, 186, 17, 1, bold=True)
+    text_box("pill-%d" % i, (sx + 10, 326, 186, 24), plines, pf, CREAM,
              "BAND", align="center", gap=0)
 
 # ---------------------------------------------------------------- 5. hero cards
 heroes = [
-    (40, "US / STORMS", "900,000+ STILL DARK",
+    (40, "storm", "900,000+ STILL DARK",
      ["Storm aftermath leaves millions in the dark",
-      "2,000 flights delayed; 420 cancelled, officials say"], hero_storm),
-    (555, "KUWAIT / DRONE", "TWO ITALIANS KILLED",
+      "2,000 flights delayed; 420 cancelled, officials say"], "#E2661A"),
+    (555, "drone", "TWO ITALIANS KILLED",
      ["Drone strike kills two Italian technicians",
-      "Kuwait says Iran-linked; Iran denies role"], hero_kuwait),
-    (1070, "GAZA / STRIKES", "TEN KILLED IN GAZA",
+      "Kuwait says Iran-linked; Iran denies role"], "#0E7C5A"),
+    (1070, "gaza", "TEN KILLED IN GAZA",
      ["Strikes kill ten, medics say; Hamas weighs response",
-      "Casualty details disputed; no independent check"], hero_gaza),
+      "Casualty details disputed; no independent check"], "#123A6B"),
 ]
-for i, (hx, tag, headline, body, artist) in enumerate(heroes):
-    panel((hx, 366, hx + 490, 654))
-    artist((hx + 8, 372, 474, 104))
-    d.rounded_rectangle((hx + 12, 482, hx + 152, 506), radius=3, fill=RED)
-    text_box("hero-tag-%d" % i, (hx + 20, 484, 124, 20), tag,
-             font(13, True), CREAM, "HERO", gap=0)
-    hf, hlines = fit_text(d, headline, 34, 458, 20, 2, bold=True)
-    text_box("hero-head-%d" % i, (hx + 16, 510, 458, 76), hlines, hf, INK,
-             "HERO", gap=2)
-    bf = font(17)
-    text_box("hero-body-%d" % i, (hx + 16, 590, 458, 58),
-             [truncated(s, bf, 458) for s in body], bf, INK, "HERO", gap=4)
+for i, (hx, kind, headline, body, bg) in enumerate(heroes):
+    panel((hx, 366, hx + 490, 654), fill=bg, outline=CREAM, radius=6, width=2)
+    hero_icon((hx + 150, 378, 190, 132), kind)
+    d.ellipse((hx + 18, 382, hx + 64, 428), fill=RED, outline=CREAM, width=2)
+    text_box("hero-badge-%d" % i, (hx + 24, 392, 34, 26), str(i + 1),
+             font(22, True), CREAM, "HERO", align="center", gap=0)
+    hf, hlines = fit_text(d, headline, 44, 452, 40, 2, bold=True)
+    text_box("hero-head-%d" % i, (hx + 18, 516, 452, 92), hlines, hf,
+             CREAM, "HERO", gap=0)
+    bf = font(15, True)
+    text_box("hero-body-%d" % i, (hx + 18, 612, 452, 34),
+             [truncated(s, bf, 452) for s in body], bf, CREAM, "HERO", gap=1)
 
 # ---------------------------------------------------------------- 6. eight small cards
 smalls = [
@@ -474,26 +517,29 @@ for i, (tag, headline, body, kind) in enumerate(smalls):
 
 # ---------------------------------------------------------------- 7. footer
 panel((40, 950, 600, 1168), fill="#E9F0F4")
-d.rectangle((48, 958, 592, 1160), fill="#D7E7EF", outline=HAIR)
+text_box("map-title", (52, 954, 540, 20), "WHERE IT HAPPENED",
+         font(15, True), BLUE, "MAP", gap=0)
+d.rectangle((48, 980, 592, 1160), fill="#D7E7EF", outline=HAIR)
 continent_shapes = [
-    [(0.05, 0.20), (0.22, 0.12), (0.32, 0.24), (0.27, 0.42), (0.18, 0.51),
-     (0.16, 0.66), (0.09, 0.52)],
-    [(0.27, 0.09), (0.43, 0.06), (0.46, 0.18), (0.34, 0.24)],
-    [(0.44, 0.30), (0.55, 0.23), (0.62, 0.32), (0.59, 0.52), (0.50, 0.69),
-     (0.45, 0.51)],
-    [(0.50, 0.20), (0.70, 0.14), (0.86, 0.25), (0.82, 0.39), (0.68, 0.44),
-     (0.61, 0.34)],
-    [(0.72, 0.44), (0.84, 0.45), (0.82, 0.68), (0.75, 0.83), (0.70, 0.62)],
-    [(0.86, 0.70), (0.96, 0.68), (0.97, 0.80), (0.88, 0.82)],
+    [(0.04, 0.18), (0.20, 0.10), (0.33, 0.16), (0.30, 0.34), (0.21, 0.40),
+     (0.20, 0.52), (0.12, 0.42), (0.08, 0.30)],
+    [(0.34, 0.05), (0.45, 0.03), (0.47, 0.14), (0.37, 0.17)],
+    [(0.24, 0.52), (0.33, 0.50), (0.36, 0.66), (0.31, 0.86), (0.26, 0.72)],
+    [(0.46, 0.22), (0.56, 0.19), (0.58, 0.30), (0.49, 0.33)],
+    [(0.46, 0.36), (0.60, 0.34), (0.62, 0.55), (0.53, 0.74), (0.47, 0.58)],
+    [(0.57, 0.18), (0.78, 0.12), (0.90, 0.24), (0.86, 0.42), (0.70, 0.46),
+     (0.63, 0.34)],
+    [(0.70, 0.42), (0.76, 0.44), (0.73, 0.58), (0.68, 0.50)],
+    [(0.84, 0.66), (0.95, 0.65), (0.97, 0.78), (0.87, 0.81)],
 ]
 for i, shape in enumerate(continent_shapes):
-    pts = [(48 + u * 544, 958 + v * 202) for u, v in shape]
+    pts = [(48 + u * 544, 980 + v * 180) for u, v in shape]
     poly(pts, fill="#8BB08A" if i % 2 == 0 else "#79A47F", seed=500 + i,
          outline=GREEN, width=1, jitter=1.2)
-pins = [(.15, .30), (.24, .21), (.47, .34), (.52, .53), (.60, .28), (.72, .30),
-        (.77, .55), (.90, .74), (.28, .55), (.64, .62), (.84, .45), (.38, .17)]
+pins = [(.15, .30), (.24, .20), (.29, .65), (.49, .28), (.54, .55), (.70, .28),
+        (.80, .34), (.90, .76), (.68, .52), (.84, .18), (.38, .24), (.58, .66)]
 for i, (u, v) in enumerate(pins, 1):
-    px, py = 48 + u * 544, 958 + v * 202
+    px, py = 48 + u * 544, 980 + v * 180
     d.ellipse((px - 11, py - 11, px + 11, py + 11), fill=RED, outline=INK, width=2)
     pf = font(10 if i < 10 else 9, True)
     text_box("pin-%02d" % i, (px - 9, py - 7, 18, 14), str(i), pf, CREAM,
