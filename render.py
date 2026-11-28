@@ -565,6 +565,8 @@ INDEX = [
     "Besiktas beat Hapoel 2-1", "Pattinson cast as James Bond",
 ]
 assert len(INDEX) == 30
+# Legibility reflow: these 30 entries are a selection of the 38 verified stories,
+# kept for regional spread; larger font and row pitch target ~300px viewing.
 row_f = font(15)
 for i, item in enumerate(INDEX, 1):
     col, row = (i - 1) // 10, (i - 1) % 10
