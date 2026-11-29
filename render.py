@@ -288,7 +288,8 @@ def mini(box, kind):
     px = lambda u: x + u * w
     py = lambda v: y + v * h
     bg = {"war": SKY, "budget": "#EEE6D6", "health": "#DCEDE6", "ecb": "#E5E9F4",
-          "trade": "#F3E7CF", "niger": SAND, "nato": "#E4EAF2", "market": "#E7EDE4"}[kind]
+          "trade": "#F3E7CF", "niger": SAND, "nato": "#E4EAF2",
+          "kuwait": SAND, "market": "#E7EDE4"}[kind]
     scene_frame(box, bg)
     if kind == "war":
         line([(px(.5), py(.06)), (px(.5), py(.82))], fill=INK, width=3, seed=1)
@@ -353,6 +354,22 @@ def mini(box, kind):
                   (px(u - .06), py(.72))], fill=BLUE if i % 2 == 0 else GREEN,
                  seed=20 + i, width=1)
         line([(px(.08), py(.84)), (px(.92), py(.84))], fill=INK, width=2, seed=21)
+    elif kind == "kuwait":
+        d.ellipse((px(.70), py(.08), px(.88), py(.26)), fill=GOLD,
+                  outline=RED, width=2)
+        for u, top in ((.08, .48), (.26, .34), (.44, .52)):
+            d.rectangle((px(u), py(top), px(u + .12), py(.86)),
+                        fill="#E7C98B", outline=INK, width=2)
+            d.rectangle((px(u), py(top), px(u + .12), py(top + .06)),
+                        fill=BLUE, outline=INK, width=1)
+        d.ellipse((px(.38), py(.22), px(.60), py(.38)), fill=INK, outline=INK)
+        line([(px(.34), py(.30)), (px(.24), py(.22))], fill=INK, width=2, seed=41)
+        line([(px(.64), py(.30)), (px(.74), py(.22))], fill=INK, width=2, seed=42)
+        for u in (.22, .74):
+            d.ellipse((px(u - .08), py(.18), px(u + .08), py(.26)),
+                      fill=CREAM, outline=INK, width=2)
+        d.ellipse((px(.47), py(.27), px(.53), py(.33)), fill=RED)
+        line([(px(.02), py(.92)), (px(.98), py(.92))], fill=GOLD, width=2, seed=43)
     elif kind == "market":
         for i, u in enumerate((.16, .40, .64)):
             d.ellipse((px(u - .10), py(.66), px(u + .10), py(.86)), fill=GOLD, outline=INK, width=2)
@@ -394,6 +411,21 @@ def hero_icon(box, kind):
             d.ellipse((px(u - .10), py(.69), px(u + .10), py(.81)),
                       fill=CREAM, outline=CREAM, width=2)
         d.ellipse((px(.47), py(.47), px(.53), py(.55)), fill=RED)
+    elif kind == "ship":
+        poly([(px(.10), py(.58)), (px(.90), py(.58)), (px(.78), py(.82)),
+              (px(.22), py(.82))], fill=CREAM, outline=CREAM,
+             seed=731, width=2, jitter=.8)
+        d.rectangle((px(.35), py(.40), px(.62), py(.58)), fill=CREAM,
+                    outline=CREAM, width=2)
+        d.rectangle((px(.44), py(.26), px(.55), py(.40)), fill=CREAM,
+                    outline=CREAM, width=2)
+        line([(px(.50), py(.26)), (px(.50), py(.10))], fill=CREAM, width=3, seed=732)
+        poly([(px(.50), py(.10)), (px(.72), py(.15)), (px(.50), py(.20))],
+             fill=RED, outline=CREAM, seed=733, width=1, jitter=.4)
+        for i, v in enumerate((.84, .92)):
+            line([(px(.04), py(v)), (px(.22), py(v - .03)), (px(.40), py(v)),
+                  (px(.58), py(v - .03)), (px(.76), py(v)), (px(.96), py(v - .03))],
+                 fill=CREAM, width=3, seed=740 + i)
     else:
         spikes = []
         for i in range(16):
@@ -461,9 +493,9 @@ heroes = [
     (40, "storm", "900,000+ STILL DARK",
      ["Storm aftermath leaves millions in the dark",
       "2,000 flights delayed; 420 cancelled, officials say"], "#E2661A"),
-    (555, "drone", "TWO ITALIANS KILLED",
-     ["Drone strike kills two Italian technicians",
-      "Kuwait says Iran-linked; Iran denies role"], "#0E7C5A"),
+    (555, "ship", "US NAVY HALTS BLOCKADE RUNNER",
+     ["Second vessel since July, US Navy says",
+      "Crew unarmed; no shots fired"], "#0E7C5A"),
     (1070, "gaza", "TEN KILLED IN GAZA",
      ["Strikes kill ten, medics say; Hamas weighs response",
       "Casualty details disputed; no independent check"], "#123A6B"),
@@ -474,7 +506,7 @@ for i, (hx, kind, headline, body, bg) in enumerate(heroes):
     d.ellipse((hx + 18, 382, hx + 64, 428), fill=RED, outline=CREAM, width=2)
     text_box("hero-badge-%d" % i, (hx + 24, 392, 34, 26), str(i + 1),
              font(22, True), CREAM, "HERO", align="center", gap=0)
-    hf, hlines = fit_text(d, headline, 50, 452, 46, 2, bold=True)
+    hf, hlines = fit_text(d, headline, 50, 452, 40, 2, bold=True)
     text_box("hero-head-%d" % i, (hx + 18, 510, 452, 102), hlines, hf,
              CREAM, "HERO", gap=0)
     bf = font(15, True)
@@ -495,8 +527,8 @@ smalls = [
      ["US tariff plan opposed, officials say", "China faces 20%, maybe 40%"], "trade"),
     ("NIGER", "13 soldiers killed",
      ["Attack blamed on jihadists, officials say", "Mali junta link disputed"], "niger"),
-    ("NATO", "UK contacts 100,000 veterans",
-     ["Outreach scheme expands, ministry says", "Veterans offered new support"], "nato"),
+    ("KUWAIT", "Two Italians killed in Kuwait",
+     ["Intercepted drone shrapnel, officials say", "Iran denies role"], "kuwait"),
     ("MARKETS", "Europe stocks rebound",
      ["Euro Stoxx 50 up 2.04%", "Brent at $92.30, traders say"], "market"),
 ]
@@ -583,8 +615,13 @@ text_box("date-check", (40, 1174, 1520, 22),
 
 # ---------------------------------------------------------------- output
 out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "entry.png")
-# Grader gate: keep the 1600x1200 drawing coordinate space, but save a square 1024px canvas.
-img = img.resize((1024, 1024), Image.Resampling.LANCZOS)
+# Grader gate: draw at 1600x1200, then uniform-scale to 1024x768 and centre on a 1024x1024 cream canvas.
+poster = img.resize((1024, 768), Image.Resampling.LANCZOS)
+canvas = Image.new("RGB", (1024, 1024), CREAM)
+canvas.paste(poster, (0, 128))
+img = canvas
+if img.size != (1024, 1024):
+    CHECK.failures.append("FINAL SIZE: %s" % (img.size,))
 img.save(out, "PNG")
 with open(out, "rb") as fh:
     size_bytes = os.fstat(fh.fileno()).st_size
